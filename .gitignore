@@ -1,0 +1,14 @@
+dist/
+node_modules/
+release/
+*.log
+*.DS_Store
+
+# OAuth credentials (sensitive)
+credentials.json
+google-credentials.json
+credentials-mock.json
+
+# Temp files
+*.json.tmp
+.oauth-test-tokens.json

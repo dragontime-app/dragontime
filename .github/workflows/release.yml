@@ -1,0 +1,79 @@
+# Builds the Linux release files when a GitHub Release is published, attaches them to it, and
+# publishes the .deb to the apt repo at apt.dragontime.app.
+# Only the `release` event triggers it, so pull requests (forks included) never run it or see the
+# secrets. Pre-releases get their files but stay out of the apt repo.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # attach files to the release
+
+# Two releases at once would race on the apt repo's index.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same Node as development (.nvmrc). No dependency cache: a release build with secrets
+      # shouldn't restore files another workflow could have written.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Tag matches package.json version
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
+
+      - run: npm ci
+
+      - run: npm run check # includes npm test
+
+      - name: Write credentials.json
+        env:
+          GOOGLE_OAUTH_CREDENTIALS: ${{ secrets.GOOGLE_OAUTH_CREDENTIALS }}
+        run: |
+          test -n "$GOOGLE_OAUTH_CREDENTIALS"
+          printf '%s' "$GOOGLE_OAUTH_CREDENTIALS" > credentials.json
+
+      - name: Build .deb and AppImage
+        run: npm run build && npx electron-builder --linux --publish never
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum DragonTime.deb DragonTime.AppImage > SHA256SUMS
+          gh release upload "$TAG" DragonTime.deb DragonTime.AppImage SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Publish to the apt repo
+        if: ${{ !github.event.release.prerelease }}
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 rejects the newer default checksums of aws-cli
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          s3() { aws s3 --endpoint-url "$R2_ENDPOINT" "$@"; }
+          s3 sync "s3://$R2_BUCKET/" repo/
+          scripts/apt-repo.sh release/DragonTime.deb repo
+          # Pool first, then the index that points at it, then delete pruned .debs: clients never
+          # see an index that names a missing file.
+          s3 sync repo/pool "s3://$R2_BUCKET/pool"
+          s3 sync repo/dists "s3://$R2_BUCKET/dists" --cache-control "max-age=300"
+          s3 sync repo/ "s3://$R2_BUCKET/" --delete

@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DragonTime</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Icons: Lucide (ISC license, see icons/LUCIDE-LICENSE.txt), inlined so they render the same on every OS -->
+    <!-- Panel (dock) is the anchor component - always at the window's top-right -->
+    <div class="panel collapsed">
+      <!-- Logo (always visible, toggles the dock) -->
+      <button
+        id="logo-toggle"
+        class="logo-btn"
+        aria-label="Toggle panel"
+        title="Menu (drag to move to another screen)"
+      >
+        <img src="icons/logo.svg" alt="" draggable="false" />
+      </button>
+
+      <!-- Dock content (hidden when collapsed) -->
+      <div class="panel-content">
+        <div class="divider"></div>
+        <button id="dev-menu-toggle" class="icon-btn" aria-label="Menu" title="Menu">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button
+          id="minimize"
+          class="icon-btn"
+          aria-label="Hide until next alert"
+          title="Hide until next alert"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+        <button id="close" class="icon-btn danger" aria-label="Close" title="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dragon fire breath, drawn when an alert comes in -->
+      <canvas id="fire" class="fire" aria-hidden="true"></canvas>
+
+      <!-- Info card: welcome (sign in) and "all set" after connecting; same spot as the alert card -->
+      <div id="info-card" class="info-card idle" role="dialog" aria-labelledby="info-title">
+        <div class="hud-header">
+          <span id="info-title" class="info-title"></span>
+          <button id="info-close" class="icon-btn small" aria-label="Close" title="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="info-body" class="info-body"></div>
+        <div class="hud-actions">
+          <button id="info-primary" class="btn primary"></button>
+          <button id="info-secondary" class="btn"></button>
+        </div>
+      </div>
+
+      <!-- Alert card (visible when an event is active) - left of the dock -->
+      <div class="hud idle">
+        <div class="hud-header">
+          <span id="status" class="status-pill" data-tone="upcoming">
+            <svg class="icon sm clock" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <svg class="icon sm warning" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
+            <span id="time"></span>
+          </span>
+          <button id="dismiss" class="icon-btn small" aria-label="Dismiss" title="Dismiss">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="hud-body">
+          <div class="title">Upcoming event</div>
+          <div class="scheduled-time">
+            <svg class="icon md" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span id="scheduled-time"></span>
+          </div>
+          <div class="summary" id="summary">No upcoming meetings</div>
+        </div>
+        <div class="hud-actions">
+          <a id="join" class="btn" target="_blank" title="Join the Google Meet call">
+            <svg class="icon md" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+              <rect x="2" y="6" width="14" height="12" rx="2" />
+            </svg>
+            Join
+          </a>
+          <button id="snooze" class="btn" aria-label="Snooze" title="Snooze">
+            <svg class="icon md" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2 2" />
+              <path d="M5 3 2 6" />
+              <path d="m22 6-3-3" />
+              <path d="M6.38 18.7 4 21" />
+              <path d="M17.64 18.67 20 21" />
+            </svg>
+            Snooze
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu (visible when toggled) - left of the dock -->
+      <div id="dev-menu" class="dev-menu hidden">
+        <button id="connect-calendar" class="menu-row" title="Connect to Google Calendar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span id="connect-label" class="menu-label">Connect calendar</span>
+          <span id="connect-hint" class="menu-hint"></span>
+        </button>
+        <button id="autostart-toggle" class="menu-row" title="Start DragonTime when you log in">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2v10" />
+            <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+          </svg>
+          <span class="menu-label">Launch at login</span>
+          <span id="autostart-hint" class="menu-hint"></span>
+        </button>
+        <button
+          id="alert-free-toggle"
+          class="menu-row"
+          title="Alert for events shown as Free (Disponible) in Google Calendar"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 2v4" />
+            <path d="M16 2v4" />
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <path d="M3 10h18" />
+          </svg>
+          <span class="menu-label">Alert for free events</span>
+          <span id="alert-free-hint" class="menu-hint"></span>
+        </button>
+        <button id="size-toggle" class="menu-row" title="Change the overlay size">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M14 15H9v-5" />
+            <path d="M16 3h5v5" />
+            <path d="M21 3 9 15" />
+          </svg>
+          <span class="menu-label">Size</span>
+          <span id="size-hint" class="menu-hint"></span>
+        </button>
+        <button id="about" class="menu-row" title="Version, licence, terms and privacy">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span class="menu-label">About</span>
+        </button>
+        <a
+          id="report-problem"
+          class="menu-row"
+          href="https://github.com/dragontime-app/dragontime/issues/new"
+          target="_blank"
+          title="Open a GitHub issue (public)"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M12 7v2" />
+            <path d="M12 13h.01" />
+          </svg>
+          <span class="menu-label">Report a problem</span>
+        </a>
+      </div>
+    </div>
+    <script src="renderer.js"></script>
+  </body>
+</html>

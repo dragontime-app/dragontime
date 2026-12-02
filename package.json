@@ -1,0 +1,114 @@
+{
+  "name": "dragontime",
+  "productName": "DragonTime",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Alert notifications for upcoming Google Calendar events",
+  "main": "dist/main/main.js",
+  "author": {
+    "name": "Ferran Parés",
+    "email": "hello@dragontime.app"
+  },
+  "homepage": "https://dragontime.app",
+  "repository": "github:dragontime-app/dragontime",
+  "bugs": "https://github.com/dragontime-app/dragontime/issues",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron . --ozone-platform=x11",
+    "build": "rm -rf dist && tsc -p tsconfig.json && npm run build:preload && npm run build:renderer",
+    "build:preload": "esbuild src/preload/preload.ts --bundle --platform=node --outfile=dist/preload/preload.js --external:electron",
+    "build:renderer": "esbuild src/renderer/renderer.ts --bundle --platform=browser --outfile=dist/renderer/renderer.js",
+    "postbuild": "cp src/renderer/index.html src/renderer/styles.css dist/renderer/ && cp -r src/renderer/icons src/renderer/fonts dist/renderer/",
+    "electron": "npm run build && electron . --ozone-platform=x11",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write \"src/**/*.{ts,js,css,html}\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,js,css,html}\" \"tests/**/*.ts\"",
+    "lint": "eslint \"src/**/*.{ts,js}\" \"tests/**/*.ts\"",
+    "lint:fix": "eslint --fix \"src/**/*.{ts,js}\" \"tests/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "prepare": "husky",
+    "test:keyring": "npm run build && electron --password-store=basic tests/keyring-check.mjs && electron --password-store=gnome-libsecret tests/keyring-check.mjs"
+  },
+  "dependencies": {
+    "google-auth-library": "^10.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@typescript-eslint/eslint-plugin": "^8.48.1",
+    "@typescript-eslint/parser": "^8.48.1",
+    "@vitest/ui": "^4.0.15",
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.27.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "prettier": "^3.7.4",
+    "typescript": "^5.6.3",
+    "vitest": "^4.0.15"
+  },
+  "lint-staged": {
+    "*.{ts,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{css,html,json,md}": "prettier --write"
+  },
+  "build": {
+    "appId": "app.dragontime",
+    "productName": "DragonTime",
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "credentials.json",
+        "to": "credentials.json"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      }
+    ],
+    "icon": "build/icon",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "Ferran Parés <hello@dragontime.app>",
+      "icon": "build/icons",
+      "desktop": {
+        "entry": {
+          "Name": "DragonTime"
+        }
+      },
+      "artifactName": "${productName}.${ext}"
+    },
+    "deb": {
+      "afterInstall": "build/linux/after-install.sh",
+      "afterRemove": "build/linux/after-remove.sh",
+      "fpm": [
+        "build/linux/dragontime-archive-keyring.gpg=/usr/share/keyrings/dragontime-archive-keyring.gpg"
+      ]
+    },
+    "afterPack": "build/after-pack.cjs"
+  }
+}

@@ -1,0 +1,488 @@
+/* Inter (SIL OFL 1.1, see fonts/OFL.txt), bundled so text renders the same on every OS */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* =============================================================================
+   SYNCED UI VARIABLES - Must stay in sync with src/shared/config.ts UI constants
+   Conversion: 1rem = 16px
+   ============================================================================= */
+:root {
+  /* Distance from the window's top/right edge to the dock: room for shadows */
+  --inset: 1rem; /* UI.INSET_PX: 16px */
+}
+/* === END SYNCED UI VARIABLES === */
+
+/* Design tokens (Figma: "v2 Tokens"), derived from the logo palette */
+:root {
+  --surface: rgba(30, 23, 36, 0.94);
+  --surface-raised: #2d2435;
+  --border: rgba(255, 255, 255, 0.1);
+  --text-primary: #f3eef8;
+  --text-secondary: #b9aec4;
+  --text-muted: #8a7f95;
+  --accent: #ceb4ef;
+  --accent-subtle: rgba(206, 180, 239, 0.16);
+  --warning: #fed33b;
+  --warning-subtle: rgba(254, 211, 59, 0.16);
+  --danger: #f07178;
+  --danger-subtle: rgba(240, 113, 120, 0.16);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --gap: 0.5rem; /* between the dock and the card/menu */
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body {
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.md {
+  width: 14px;
+  height: 14px;
+}
+.icon.sm {
+  width: 12px;
+  height: 12px;
+}
+
+/* Dock: collapsed it's a round logo button, expanded a vertical bar */
+.panel {
+  position: absolute;
+  top: var(--inset);
+  right: var(--inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: border-color 200ms ease;
+}
+.panel.alerting {
+  border: 2px solid var(--accent);
+  padding: 2px;
+}
+
+.logo-btn {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.logo-btn img {
+  width: 100%;
+  height: 100%;
+}
+
+.panel-content {
+  display: contents;
+}
+.panel.collapsed .panel-content {
+  display: none;
+}
+
+.divider {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+.icon-btn:hover {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.icon-btn.danger:hover {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+/* Dock buttons are circles the logo's size, so they stay concentric with the bar's ends */
+.panel > .panel-content > .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.icon-btn.small {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+.panel:has(.dev-menu:not(.hidden)) #dev-menu-toggle {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+/* Fire breath canvas: from the window's top edge, ending near the logo */
+.fire {
+  position: absolute;
+  top: calc(-1 * var(--inset));
+  right: 8px;
+  width: 320px;
+  height: 120px;
+  pointer-events: none;
+  z-index: 20; /* In front of the alert card sliding in */
+}
+
+/* Cards (alert and menu) sit left of the dock, aligned with its top edge */
+.hud,
+.info-card,
+.dev-menu {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  margin-right: var(--gap);
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Alert card, and the info card (welcome, all set) that uses the same spot */
+.hud,
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 288px;
+  padding: 12px 14px;
+  border-radius: 14px;
+
+  /* Hidden state (idle) */
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(1rem);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.hud.active,
+.info-card.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+.status-pill[data-tone='now'] {
+  background: var(--warning-subtle);
+  color: var(--warning);
+}
+.status-pill[data-tone='started'] {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+.status-pill .warning,
+.status-pill[data-tone='started'] .clock {
+  display: none;
+}
+.status-pill[data-tone='started'] .warning {
+  display: block;
+}
+
+.hud-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.scheduled-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.scheduled-time .icon {
+  color: var(--text-muted);
+}
+.summary {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.info-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+.info-body p {
+  margin: 0;
+}
+.info-body .muted {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.info-body .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.info-body .links a {
+  color: var(--accent);
+}
+.btn.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #1e1724;
+}
+.btn.primary:hover {
+  border-color: var(--text-primary);
+}
+.btn[disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 150ms ease;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+a.btn {
+  color: inherit;
+  text-decoration: none;
+}
+.btn[hidden] {
+  display: none;
+}
+
+/* Menu */
+.dev-menu {
+  z-index: 10; /* Above the alert card when both are visible */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 252px;
+  padding: 6px;
+  border-radius: 12px;
+
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+.dev-menu.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0.5rem);
+  visibility: hidden;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+.menu-row:hover {
+  background: var(--surface-raised);
+}
+.menu-row[disabled] {
+  cursor: default;
+  opacity: 0.6;
+}
+.menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.menu-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.menu-hint[data-tone='warning'] {
+  color: var(--danger);
+}
+.menu-row[hidden] {
+  display: none;
+}
+
+/* Warning dot on the dragon: signed out or calendar sync failing, so alerts may be missed */
+.logo-btn {
+  position: relative;
+}
+body[data-health='problem'] .logo-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface-raised);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* === ANCHORS: the overlay sits at one of ten spots (body[data-anchor], set by the main process) ===
+   Left side: mirrored, so the cards open to the right of the dock and slide in from the left.
+   Lower and bottom: the dock grows upwards and the cards align with its bottom edge. */
+body[data-anchor$='-left'] .panel {
+  right: auto;
+  left: var(--inset);
+}
+/* The logo itself is swapped for icons/logo-left.svg (renderer.ts), whose "15" still reads right */
+body[data-anchor$='-left'] .fire {
+  transform: scaleX(-1);
+}
+body[data-anchor$='-left'] .fire {
+  right: auto;
+  left: 8px;
+}
+body[data-anchor$='-left'] .hud,
+body[data-anchor$='-left'] .info-card,
+body[data-anchor$='-left'] .dev-menu {
+  right: auto;
+  left: 100%;
+  margin-right: 0;
+  margin-left: var(--gap);
+}
+body[data-anchor$='-left'] .hud,
+body[data-anchor$='-left'] .info-card {
+  transform: translateX(-1rem);
+}
+body[data-anchor$='-left'] .hud.active,
+body[data-anchor$='-left'] .info-card.active {
+  transform: translateX(0);
+}
+body[data-anchor$='-left'] .dev-menu.hidden {
+  transform: translateX(-0.5rem);
+}
+
+body[data-anchor^='bottom-'] .panel,
+body[data-anchor^='lower-'] .panel {
+  top: auto;
+  bottom: var(--inset);
+  flex-direction: column-reverse;
+}
+body[data-anchor^='bottom-'] .hud,
+body[data-anchor^='bottom-'] .info-card,
+body[data-anchor^='bottom-'] .dev-menu,
+body[data-anchor^='lower-'] .hud,
+body[data-anchor^='lower-'] .info-card,
+body[data-anchor^='lower-'] .dev-menu {
+  top: auto;
+  bottom: 0;
+}
+body[data-anchor^='bottom-'] .fire,
+body[data-anchor^='lower-'] .fire {
+  top: auto;
+  bottom: calc(-1 * var(--inset));
+}
+/* === END ANCHORS === */
