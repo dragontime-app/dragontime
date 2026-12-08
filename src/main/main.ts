@@ -11,9 +11,9 @@ import { CONFIG } from './config.js';
 import { initAutostart } from './services/autostart.js';
 import { startLogFile } from './services/log-file.js';
 
-// Packaged builds keep a log users can attach to issues (`npm start` keeps the terminal)
+// A log users can attach to issues (also written in dev runs, next to the terminal output)
 const LOG_FILE = path.join(app.getPath('logs'), 'dragontime.log');
-if (app.isPackaged) startLogFile(LOG_FILE);
+startLogFile(LOG_FILE);
 
 // A second instance would add a second overlay and fight over the OAuth callback port
 if (!app.requestSingleInstanceLock()) {
@@ -45,9 +45,10 @@ const NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 
 /** A new GitHub issue from the bug form, prefilled with the app version, OS and log file (issues are public) */
 function problemReportUrl(): string {
-  let environment = `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`;
-  // `~` keeps the user name out of a public issue
-  if (app.isPackaged) environment += `\nLog file: ${LOG_FILE.replace(os.homedir(), '~')}`;
+  const environment = [
+    `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`,
+    `Log file: ${LOG_FILE.replace(os.homedir(), '~')}`, // `~` keeps the user name out of a public issue
+  ].join('\n');
   return `${NEW_ISSUE_URL}?${new URLSearchParams({ template: 'bug.yml', environment })}`;
 }
 
@@ -59,7 +60,7 @@ app.on('web-contents-created', (_event, contents) => {
     if (url === NEW_ISSUE_URL) {
       void shell.openExternal(problemReportUrl());
       // The log sits in a hidden folder: show it, ready to drag onto the form
-      if (app.isPackaged) shell.showItemInFolder(LOG_FILE);
+      shell.showItemInFolder(LOG_FILE);
     } else if (
       url.startsWith('https://meet.google.com/') ||
       url.startsWith('https://dragontime.app/') ||
