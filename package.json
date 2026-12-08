@@ -11,6 +11,7 @@
     "email": "hello@dragontime.app"
   },
   "homepage": "https://dragontime.app",
+  "desktopName": "dragontime.desktop",
   "repository": "github:dragontime-app/dragontime",
   "bugs": "https://github.com/dragontime-app/dragontime/issues",
   "license": "GPL-3.0-or-later",

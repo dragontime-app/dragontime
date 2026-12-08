@@ -37,20 +37,10 @@ new EventIPCHandler(windowManager, calendarService, app).register();
 const REPO_URL = 'https://github.com/dragontime-app/dragontime';
 const NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 
-/** A new GitHub issue, prefilled with the app version and OS (issues are public) */
+/** A new GitHub issue from the bug form, prefilled with the app version and OS (issues are public) */
 function problemReportUrl(): string {
-  const body = [
-    '**What happened?**',
-    '',
-    '',
-    '**What did you expect?**',
-    '',
-    '',
-    '---',
-    `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`,
-    '_Issues are public: please leave out meeting titles, attendees and other calendar details._',
-  ].join('\n');
-  return `${NEW_ISSUE_URL}?${new URLSearchParams({ body })}`;
+  const environment = `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`;
+  return `${NEW_ISSUE_URL}?${new URLSearchParams({ template: 'bug.yml', environment })}`;
 }
 
 // Only our own page runs in the window: block navigation and new windows. Links to the
