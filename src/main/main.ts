@@ -58,6 +58,8 @@ app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(({ url }) => {
     if (url === NEW_ISSUE_URL) {
       void shell.openExternal(problemReportUrl());
+      // The log sits in a hidden folder: show it, ready to drag onto the form
+      if (app.isPackaged) shell.showItemInFolder(LOG_FILE);
     } else if (
       url.startsWith('https://meet.google.com/') ||
       url.startsWith('https://dragontime.app/') ||
