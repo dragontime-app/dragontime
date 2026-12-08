@@ -45,7 +45,7 @@ body:
     id: logs
     attributes:
       label: Log file (optional)
-      description: Drag the log file here. It holds event ids, never titles, but have a look before you attach it.
+      description: Drag the log file here (its path is under "Version and system"). It holds event ids, never titles, but have a look before you attach it.
   - type: checkboxes
     id: privacy
     attributes:

@@ -1,4 +1,5 @@
 import os from 'os';
+import path from 'path';
 import { app, BrowserWindow, powerMonitor, shell } from 'electron';
 import { WindowManager } from './services/window-manager.js';
 import { CalendarService } from './services/calendar-service.js';
@@ -8,6 +9,14 @@ import { EventIPCHandler } from './ipc/event-handlers.js';
 import { IPC_CHANNELS } from '../shared/ipc-channels.js';
 import { CONFIG } from './config.js';
 import { initAutostart } from './services/autostart.js';
+import { startLogFile } from './services/log-file.js';
+
+// Before any path is read. Unset (always in packaged builds): Electron's default, ~/.config/DragonTime
+if (CONFIG.userDataDir) app.setPath('userData', CONFIG.userDataDir);
+
+// A log users can attach to issues (also written in dev runs, next to the terminal output)
+const LOG_FILE = path.join(app.getPath('logs'), 'dragontime.log');
+startLogFile(LOG_FILE);
 
 // A second instance would add a second overlay and fight over the OAuth callback port
 if (!app.requestSingleInstanceLock()) {
@@ -37,9 +46,12 @@ new EventIPCHandler(windowManager, calendarService, app).register();
 const REPO_URL = 'https://github.com/dragontime-app/dragontime';
 const NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 
-/** A new GitHub issue from the bug form, prefilled with the app version and OS (issues are public) */
+/** A new GitHub issue from the bug form, prefilled with the app version, OS and log file (issues are public) */
 function problemReportUrl(): string {
-  const environment = `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`;
+  const environment = [
+    `DragonTime ${app.getVersion()} on ${process.platform} ${os.release()} (${process.arch})`,
+    `Log file: ${LOG_FILE.replace(os.homedir(), '~')}`, // `~` keeps the user name out of a public issue
+  ].join('\n');
   return `${NEW_ISSUE_URL}?${new URLSearchParams({ template: 'bug.yml', environment })}`;
 }
 
@@ -50,6 +62,8 @@ app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(({ url }) => {
     if (url === NEW_ISSUE_URL) {
       void shell.openExternal(problemReportUrl());
+      // The log sits in a hidden folder: show it, ready to drag onto the form
+      shell.showItemInFolder(LOG_FILE);
     } else if (
       url.startsWith('https://meet.google.com/') ||
       url.startsWith('https://dragontime.app/') ||

@@ -20,4 +20,7 @@ export const CONFIG = {
 
   /** Calendar sync interval override; unset = CalendarService default (2 minutes) */
   syncIntervalMs: Number(devEnv('SYNC_INTERVAL_MS')) || undefined,
+
+  /** Data folder (tokens, preferences, log), e.g. to keep dev runs apart from an installed DragonTime; unset = Electron's default */
+  userDataDir: devEnv('USER_DATA_DIR'),
 } as const;
