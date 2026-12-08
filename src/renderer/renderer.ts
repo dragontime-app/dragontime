@@ -35,6 +35,8 @@ declare global {
       toggleAutostart: () => Promise<boolean>;
       getAlertFree: () => Promise<boolean>;
       toggleAlertFree: () => Promise<boolean>;
+      getLeadTime: () => Promise<number>;
+      cycleLeadTime: () => Promise<number>;
       onOAuthSuccess: (callback: () => void) => void;
       onOAuthFailure: (callback: (error: string) => void) => void;
       onAuthStatusChanged: (callback: (status: AuthStatus) => void) => void;

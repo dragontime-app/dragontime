@@ -13,6 +13,7 @@ import type { BrowserWindow } from 'electron';
 import type { CalendarEvent } from '../../shared/types.js';
 import { shouldShowOverlay } from '../../shared/utils/event-scheduler.js';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
+import { TIMING } from '../../shared/config.js';
 
 /**
  * Configuration for calendar synchronization intervals
@@ -75,6 +76,8 @@ export class CalendarService {
   private reportedHealthy = true;
   /** Alert for events shown as "Free" in Google Calendar (off: they never alert) */
   alertFreeEvents = false;
+  /** How many minutes before an event its alert appears */
+  alertLeadMinutes: number = TIMING.DEFAULT_ALERT_LEAD_MINUTES;
 
   /**
    * Creates a new CalendarService instance
@@ -244,8 +247,8 @@ export class CalendarService {
         continue;
       }
 
-      // Case 4: New event - check if it's in the alert window (5 min before)
-      if (shouldShowOverlay(event.startTime, nowISO)) {
+      // Case 4: New event - check if it's in the alert window (lead time before)
+      if (shouldShowOverlay(event.startTime, nowISO, this.alertLeadMinutes * 60_000)) {
         this.showAlert(event);
       }
     }
