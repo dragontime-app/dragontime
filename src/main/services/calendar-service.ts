@@ -77,7 +77,7 @@ export class CalendarService {
   /** Alert for events shown as "Free" in Google Calendar (off: they never alert) */
   alertFreeEvents = false;
   /** How many minutes before an event its alert appears */
-  alertLeadMinutes = TIMING.ALERT_WINDOW_MS / 60_000;
+  alertLeadMinutes: number = TIMING.DEFAULT_ALERT_LEAD_MINUTES;
 
   /**
    * Creates a new CalendarService instance

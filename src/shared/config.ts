@@ -7,8 +7,8 @@
  * Timing configuration for event alerts and UI updates.
  */
 export const TIMING = {
-  /** Time window (in milliseconds) before event start to show the overlay, unless the user picks another */
-  ALERT_WINDOW_MS: 5 * 60 * 1000, // 5 minutes
+  /** Alert lead time (minutes) until the user picks another */
+  DEFAULT_ALERT_LEAD_MINUTES: 5,
 
   /** Alert lead times (minutes) the user can cycle through in the menu */
   ALERT_LEAD_MINUTES: [2, 5, 10, 15] as readonly number[],

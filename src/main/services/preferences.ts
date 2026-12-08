@@ -17,7 +17,7 @@ interface Preferences {
 
 const DEFAULTS: Preferences = {
   alertFreeEvents: false,
-  alertLeadMinutes: TIMING.ALERT_WINDOW_MS / 60_000,
+  alertLeadMinutes: TIMING.DEFAULT_ALERT_LEAD_MINUTES,
 };
 
 const file = () => path.join(app.getPath('userData'), 'preferences.json');

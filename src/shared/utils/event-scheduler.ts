@@ -12,7 +12,7 @@ import { TIMING } from '../config.js';
 export function shouldShowOverlay(
   eventStartIso: string,
   nowIso: string,
-  leadMs: number = TIMING.ALERT_WINDOW_MS
+  leadMs: number = TIMING.DEFAULT_ALERT_LEAD_MINUTES * 60_000
 ): boolean {
   const eventStart = new Date(eventStartIso).getTime();
   const now = new Date(nowIso).getTime();
