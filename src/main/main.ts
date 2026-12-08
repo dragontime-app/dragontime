@@ -11,11 +11,8 @@ import { CONFIG } from './config.js';
 import { initAutostart } from './services/autostart.js';
 import { startLogFile } from './services/log-file.js';
 
-// Dev runs never share data (tokens, preferences, log) with an installed DragonTime;
-// an explicit --user-data-dir (dev/run-mock.sh) still wins. Must run before any path is read
-if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir')) {
-  app.setPath('userData', path.join(app.getPath('appData'), 'DragonTime-dev'));
-}
+// Before any path is read
+if (CONFIG.userDataDir) app.setPath('userData', CONFIG.userDataDir);
 
 // A log users can attach to issues (also written in dev runs, next to the terminal output)
 const LOG_FILE = path.join(app.getPath('logs'), 'dragontime.log');
