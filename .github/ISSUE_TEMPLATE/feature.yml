@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea to make DragonTime better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Please leave out meeting titles, attendees, meeting links and screenshots that show your calendar.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
