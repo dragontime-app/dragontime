@@ -48,4 +48,6 @@ export const autostartHintEl = document.getElementById('autostart-hint')!;
 export const alertFreeToggleBtn = document.getElementById('alert-free-toggle')!;
 export const alertFreeHintEl = document.getElementById('alert-free-hint')!;
 export const sizeToggleBtn = document.getElementById('size-toggle')!;
+export const leadTimeToggleBtn = document.getElementById('lead-time-toggle')!;
+export const leadTimeHintEl = document.getElementById('lead-time-hint')!;
 export const sizeHintEl = document.getElementById('size-hint')!;

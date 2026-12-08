@@ -47,6 +47,8 @@ contextBridge.exposeInMainWorld('overlay', {
   toggleAutostart: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.TOGGLE_AUTOSTART),
   getAlertFree: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.GET_ALERT_FREE),
   toggleAlertFree: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.TOGGLE_ALERT_FREE),
+  getLeadTime: (): Promise<number> => ipcRenderer.invoke(IPC_CHANNELS.GET_LEAD_TIME),
+  cycleLeadTime: (): Promise<number> => ipcRenderer.invoke(IPC_CHANNELS.CYCLE_LEAD_TIME),
   onOAuthSuccess: (callback: () => void) =>
     ipcRenderer.on(IPC_CHANNELS.OAUTH_SUCCESS, () => callback()),
   onOAuthFailure: (callback: (error: string) => void) =>

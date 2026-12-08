@@ -6,20 +6,33 @@
 import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import { TIMING } from '../../shared/config.js';
 
 interface Preferences {
   /** Alert for events shown as "Free" (Disponible) in Google Calendar */
   alertFreeEvents: boolean;
+  /** Minutes before an event its alert appears, one of TIMING.ALERT_LEAD_MINUTES */
+  alertLeadMinutes: number;
 }
 
-const DEFAULTS: Preferences = { alertFreeEvents: false };
+const DEFAULTS: Preferences = {
+  alertFreeEvents: false,
+  alertLeadMinutes: TIMING.ALERT_WINDOW_MS / 60_000,
+};
 
 const file = () => path.join(app.getPath('userData'), 'preferences.json');
 
 export function readPreferences(): Preferences {
   try {
     const saved = JSON.parse(fs.readFileSync(file(), 'utf8')) as Partial<Preferences>;
-    return { alertFreeEvents: saved.alertFreeEvents === true };
+    return {
+      alertFreeEvents: saved.alertFreeEvents === true,
+      alertLeadMinutes: (TIMING.ALERT_LEAD_MINUTES as readonly unknown[]).includes(
+        saved.alertLeadMinutes
+      )
+        ? (saved.alertLeadMinutes as number)
+        : DEFAULTS.alertLeadMinutes,
+    };
   } catch {
     return { ...DEFAULTS }; // first run or unreadable file
   }
