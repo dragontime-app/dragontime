@@ -263,4 +263,7 @@ export function initializeTransitionController(initialState: UIState): void {
   for (const el of [panelEl, hudEl, infoEl, devMenuEl]) {
     if (el) observer.observe(el);
   }
+  // A size change sets the zoom before the window bounds, so components briefly lay out in a
+  // wrong-sized viewport: resend the shape once the viewport settles
+  window.addEventListener('resize', () => updateShape(shapeState));
 }
