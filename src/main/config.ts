@@ -21,12 +21,6 @@ export const CONFIG = {
   /** Calendar sync interval override; unset = CalendarService default (2 minutes) */
   syncIntervalMs: Number(devEnv('SYNC_INTERVAL_MS')) || undefined,
 
-  /**
-   * Data folder (tokens, preferences, log): dev runs keep theirs apart from an installed
-   * DragonTime. Unset = Electron's default, and an explicit --user-data-dir (dev/run-mock.sh) wins
-   */
-  userDataDir:
-    app.isPackaged || app.commandLine.hasSwitch('user-data-dir')
-      ? undefined
-      : path.join(app.getPath('appData'), 'DragonTime-dev'),
+  /** Data folder (tokens, preferences, log), e.g. to keep dev runs apart from an installed DragonTime; unset = Electron's default */
+  userDataDir: devEnv('USER_DATA_DIR'),
 } as const;
