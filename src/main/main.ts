@@ -11,7 +11,7 @@ import { CONFIG } from './config.js';
 import { initAutostart } from './services/autostart.js';
 import { startLogFile } from './services/log-file.js';
 
-// Before any path is read
+// Before any path is read. Unset (always in packaged builds): Electron's default, ~/.config/DragonTime
 if (CONFIG.userDataDir) app.setPath('userData', CONFIG.userDataDir);
 
 // A log users can attach to issues (also written in dev runs, next to the terminal output)
