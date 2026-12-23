@@ -36,6 +36,7 @@ vi.stubGlobal('window', {
 
 const { showCalendarEvent, clearCalendarEvent, getCurrentEvent } =
   await import('../src/renderer/event-display');
+const { titleEl } = await import('../src/renderer/dom-helpers');
 
 const event = (id: string, startsInMs: number): CalendarEvent => ({
   id,
@@ -45,11 +46,11 @@ const event = (id: string, startsInMs: number): CalendarEvent => ({
   endTime: new Date(Date.now() + startsInMs + 30 * 60_000).toISOString(),
 });
 
-describe('overlapping alerts', () => {
-  beforeEach(() => {
-    while (getCurrentEvent()) clearCalendarEvent();
-  });
+beforeEach(() => {
+  while (getCurrentEvent()) clearCalendarEvent();
+});
 
+describe('overlapping alerts', () => {
   it('queues an alert behind an upcoming one and shows it after Snooze/Dismiss', () => {
     showCalendarEvent(event('a', 4 * 60_000));
     showCalendarEvent(event('b', 4 * 60_000));
@@ -65,5 +66,16 @@ describe('overlapping alerts', () => {
     showCalendarEvent(event('a', -60_000));
     showCalendarEvent(event('b', 4 * 60_000));
     expect(getCurrentEvent()?.id).toBe('b');
+  });
+});
+
+describe('closing an alert', () => {
+  it('keeps its text while the card fades out, and the next alert shows its own', () => {
+    showCalendarEvent(event('a', 4 * 60_000));
+    clearCalendarEvent();
+    expect(titleEl.textContent).toBe('a');
+
+    showCalendarEvent(event('b', 4 * 60_000));
+    expect(titleEl.textContent).toBe('b');
   });
 });

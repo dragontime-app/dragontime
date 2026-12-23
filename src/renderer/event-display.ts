@@ -166,15 +166,11 @@ export function showCalendarEvent(event: CalendarEvent): void {
 
 /**
  * Clears the calendar event display and returns to idle state.
- * Resets all HUD content to default values.
+ * Leaves the card's text in place: it stays visible while the card fades out.
  */
 export function clearCalendarEvent(): void {
   currentEvent = null;
   stopRelativeTimeUpdates();
-  titleEl.textContent = 'Default Title';
-  scheduledTimeEl.textContent = 'Default scheduledTime';
-  summaryEl.textContent = 'Default Summary';
-  timeEl.textContent = 'Default relativeTime';
   setActive(false);
 
   const next = pendingEvents.shift();
