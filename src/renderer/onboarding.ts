@@ -1,6 +1,5 @@
 import type { AuthStatus } from '../lib/google-calendar/types/auth-types.js';
 import type { CalendarEvent } from '../shared/types.js';
-import { TIMING } from '../shared/config.js';
 import { showCalendarEvent } from './event-display.js';
 import { setInfoVisible } from './transition-controller.js';
 
@@ -93,7 +92,7 @@ function showWelcome(retry = false): void {
   );
 }
 
-function showAllSet(next: CalendarEvent | null): void {
+function showAllSet(next: CalendarEvent | null, leadMinutes: number): void {
   showing = 'all-set';
   const at = (iso: string) =>
     new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -106,7 +105,7 @@ function showAllSet(next: CalendarEvent | null): void {
           : "No meetings in the next hour. I'll keep watching.",
       },
       {
-        text: `Alerts appear here, ${TIMING.ALERT_WINDOW_MS / 60_000} minutes before each meeting.`,
+        text: `Alerts appear here, ${leadMinutes} minutes before each meeting.`,
         muted: true,
       },
     ],
@@ -172,7 +171,9 @@ export function initializeOnboarding(): void {
   void window.overlay.getAuthStatus().then(onAuthStatus);
   window.overlay.onAuthStatusChanged(onAuthStatus);
   window.overlay.onOAuthSuccess(() => {
-    void window.overlay.getNextEvent().then((next) => showAllSet(next ?? null));
+    void Promise.all([window.overlay.getNextEvent(), window.overlay.getLeadTime()]).then(
+      ([next, leadMinutes]) => showAllSet(next ?? null, leadMinutes)
+    );
   });
   window.overlay.onOAuthFailure(() => {
     if (showing === 'welcome') showWelcome(true);

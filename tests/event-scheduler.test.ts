@@ -101,4 +101,10 @@ describe('shouldShowOverlay', () => {
       expect(result).toBe(false);
     });
   });
+  it('uses a custom lead time', () => {
+    const now = '2026-12-08T10:00:00.000Z';
+    expect(shouldShowOverlay('2026-12-08T10:10:00.000Z', now, 10 * 60_000)).toBe(true);
+    expect(shouldShowOverlay('2026-12-08T10:10:01.000Z', now, 10 * 60_000)).toBe(false);
+    expect(shouldShowOverlay('2026-12-08T10:03:00.000Z', now, 2 * 60_000)).toBe(false);
+  });
 });

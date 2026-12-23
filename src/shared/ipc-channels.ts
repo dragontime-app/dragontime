@@ -50,6 +50,10 @@ export const IPC_CHANNELS = {
   GET_ALERT_FREE: 'get-alert-free',
   TOGGLE_ALERT_FREE: 'toggle-alert-free',
 
+  /** Alert lead time in minutes: get / switch to the next option, resolving to it */
+  GET_LEAD_TIME: 'get-lead-time',
+  CYCLE_LEAD_TIME: 'cycle-lead-time',
+
   /** The next upcoming event (CalendarEvent | null), for the "all set" card */
   GET_NEXT_EVENT: 'get-next-event',
 

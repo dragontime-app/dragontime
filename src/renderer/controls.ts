@@ -16,6 +16,8 @@ import {
   autostartHintEl,
   alertFreeToggleBtn,
   alertFreeHintEl,
+  leadTimeToggleBtn,
+  leadTimeHintEl,
   sizeToggleBtn,
   sizeHintEl,
 } from './dom-helpers.js';
@@ -47,6 +49,11 @@ export function initializeControls(): void {
   void window.overlay
     .getAlertFree()
     .then((on) => (alertFreeHintEl.textContent = on ? 'On' : 'Off'));
+
+  leadTimeToggleBtn.addEventListener('click', handleLeadTimeToggle);
+  void window.overlay
+    .getLeadTime()
+    .then((minutes) => (leadTimeHintEl.textContent = `${minutes} min`));
 
   autostartToggleBtn.addEventListener('click', handleAutostartToggle);
   void window.overlay.getAutostart().then(({ available, enabled }) => {
@@ -306,6 +313,15 @@ function initializeLogoDrag(): void {
   };
   logoToggleBtn.addEventListener('pointerup', end);
   logoToggleBtn.addEventListener('pointercancel', end);
+}
+
+/**
+ * Switches to the next alert lead time and shows it in the menu.
+ */
+function handleLeadTimeToggle(): void {
+  void window.overlay
+    .cycleLeadTime()
+    .then((minutes) => (leadTimeHintEl.textContent = `${minutes} min`));
 }
 
 /**

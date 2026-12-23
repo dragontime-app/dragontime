@@ -7,6 +7,7 @@
 
 import { ipcMain } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
+import { TIMING } from '../../shared/config.js';
 import type { CalendarEvent } from '../../shared/types.js';
 import type { WindowManager } from '../services/window-manager.js';
 import type { CalendarService } from '../services/calendar-service.js';
@@ -76,6 +77,17 @@ export class EventIPCHandler {
       this.calendarService.alertFreeEvents = alertFreeEvents;
       savePreferences({ ...readPreferences(), alertFreeEvents });
       return alertFreeEvents;
+    });
+
+    this.calendarService.alertLeadMinutes = readPreferences().alertLeadMinutes;
+    ipcMain.handle(IPC_CHANNELS.GET_LEAD_TIME, () => this.calendarService.alertLeadMinutes);
+    ipcMain.handle(IPC_CHANNELS.CYCLE_LEAD_TIME, () => {
+      const options = TIMING.ALERT_LEAD_MINUTES;
+      const next =
+        options[(options.indexOf(this.calendarService.alertLeadMinutes) + 1) % options.length];
+      this.calendarService.alertLeadMinutes = next;
+      savePreferences({ ...readPreferences(), alertLeadMinutes: next });
+      return next;
     });
 
     ipcMain.on(IPC_CHANNELS.MINIMIZE_APP, () => {
