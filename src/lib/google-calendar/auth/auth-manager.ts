@@ -24,7 +24,8 @@ interface OAuthConfig {
  * OAuth scopes required for calendar access
  */
 const SCOPES = [
-  'https://www.googleapis.com/auth/calendar.events.readonly', // Read-only events: the narrowest scope events.list accepts
+  // Read-only events on calendars the user owns: enough for the primary calendar
+  'https://www.googleapis.com/auth/calendar.events.owned.readonly',
 ];
 
 /**
